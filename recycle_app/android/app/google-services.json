@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1078835057720",
+    "firebase_url": "https://recycle-a118b-default-rtdb.firebaseio.com",
+    "project_id": "recycle-a118b",
+    "storage_bucket": "recycle-a118b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1078835057720:android:2bd59338d22ffd289f82cd",
+        "android_client_info": {
+          "package_name": "com.example.recycle_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1078835057720-9gtqnjmm6mm1vkbcjbgfjh1pv38bq9gn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDA4YXUaArxFB01D4NQgb_-cBEzTtKiNk0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1078835057720-9gtqnjmm6mm1vkbcjbgfjh1pv38bq9gn.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1078835057720-2oqr95b39jllk3sj97qbgmrb95jhf4sk.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.recycleApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

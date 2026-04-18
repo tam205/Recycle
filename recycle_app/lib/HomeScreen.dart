@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:recycle_app/ScanResultScreen.dart';
-import 'package:recycle_app/schedule_pickup_screen.dart';
+import 'package:recycle/ScanResultScreen.dart';
+import 'package:recycle/schedule_pickup_screen.dart';
+import 'package:recycle/screens/login_page.dart';
 import 'NearbyCollectorsScreen.dart';
+import 'package:recycle/screens/post_item_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -13,6 +16,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F9F4),
+
+      // 🔝 APP BAR
       appBar: AppBar(
         flexibleSpace: Container(
           decoration: const BoxDecoration(
@@ -27,7 +32,18 @@ class HomeScreen extends StatelessWidget {
         ),
         centerTitle: true,
         elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.login),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => LoginPage()),
+            );
+          },
+        ),
       ),
+
+      // 📱 BODY
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -42,17 +58,130 @@ class HomeScreen extends StatelessWidget {
               ),
 
               const SizedBox(height: 20),
+              const SectionTitle(title: "Recent Posts"),
+              const SizedBox(height: 15),
 
-              // 🔵 Scan Waste Button
+              // 🔥 HORIZONTAL POSTS
+              StreamBuilder<QuerySnapshot>(
+                stream: FirebaseFirestore.instance
+                    .collection('posts')
+                    .orderBy('createdAt', descending: true)
+                    .snapshots(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                    return const Center(child: Text("No posts yet"));
+                  }
+
+                  final posts = snapshot.data!.docs;
+
+                  return SizedBox(
+                    height: 260,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: posts.length,
+                      itemBuilder: (context, index) {
+                        final data = posts[index];
+
+                        return Container(
+                          width: 220,
+                          margin: const EdgeInsets.only(right: 15),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 10,
+                                offset: const Offset(0, 5),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // 🖼 IMAGE
+                              ClipRRect(
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(16),
+                                ),
+                                child: Image.network(
+                                  data['imageUrl'],
+                                  height: 130,
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+
+                              Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      data['title'],
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 4),
+
+                                    Text(
+                                      "Category: ${data['category']}",
+                                      style: const TextStyle(
+                                        color: Colors.grey,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 4),
+
+                                    Text(
+                                      data['description'],
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+
+                                    const SizedBox(height: 4),
+
+                                    Text(
+                                      data['phone'],
+                                      style: const TextStyle(
+                                        color: Colors.green,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+
+              const SizedBox(height: 25),
+
+              // 📸 SCAN BUTTON
               GestureDetector(
                 onTap: () async {
-                  final ImagePicker picker = ImagePicker();
-                  final XFile? image = await picker.pickImage(
+                  final picker = ImagePicker();
+                  final image = await picker.pickImage(
                     source: ImageSource.camera,
                   );
 
                   if (image != null) {
-                    // Navigate to a screen to show the image (scan result)
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -102,11 +231,10 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 15),
 
               SizedBox(
-                height: 120, // Height of the cards
+                height: 120,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: [
-                    const SizedBox(width: 2),
                     QuickActionCard(
                       icon: Icons.local_shipping,
                       title: "Request Pickup",
@@ -119,7 +247,19 @@ class HomeScreen extends StatelessWidget {
                         );
                       },
                     ),
-
+                    const SizedBox(width: 12),
+                    QuickActionCard(
+                      icon: Icons.add_box,
+                      title: "Post Item",
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const PostItemScreen(),
+                          ),
+                        );
+                      },
+                    ),
                     const SizedBox(width: 12),
                     QuickActionCard(
                       icon: Icons.emoji_events,
@@ -132,7 +272,6 @@ class HomeScreen extends StatelessWidget {
                       title: "Recycling Tips",
                       onTap: () {},
                     ),
-                    const SizedBox(width: 12),
                   ],
                 ),
               ),
@@ -233,6 +372,7 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+// 🔹 SECTION TITLE
 class SectionTitle extends StatelessWidget {
   final String title;
   const SectionTitle({super.key, required this.title});
@@ -246,6 +386,7 @@ class SectionTitle extends StatelessWidget {
   }
 }
 
+// 🔹 QUICK ACTION CARD
 class QuickActionCard extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -263,7 +404,7 @@ class QuickActionCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 110,
+        width: 110,
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
@@ -280,7 +421,11 @@ class QuickActionCard extends StatelessWidget {
           children: [
             Icon(icon, color: Color(0xFF2E7D32), size: 32),
             const SizedBox(height: 10),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            ),
           ],
         ),
       ),
